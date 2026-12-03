@@ -159,8 +159,9 @@ def test_generator_writes_every_adapter() -> None:
     names = {p.relative_to(PLUGIN).as_posix() for p in expected}
     assert "skills/ship/SKILL.md" in names
     assert "src/plan_review/harness/adapters/codex_files/skills/ship/SKILL.md" in names
+    assert "src/plan_review/harness/adapters/agy_files/skills/plan-review-ship/SKILL.md" in names
     assert "src/plan_review/harness/adapters/opencode_files/commands/plan-review-ship.md" in names
-    assert len(expected) == 1 + 5 + 1 + 1 + 5 + 1 + 5
+    assert len(expected) == 6 + 6 + 7 + 6
 
 
 def test_a_changed_codex_file_is_reported_stale(tmp_path: Path) -> None:

@@ -135,6 +135,8 @@ def test_the_wheel_holds_the_page_and_the_codex_and_opencode_files(tmp_path: Pat
     names = zipfile.ZipFile(wheel).namelist()
     assert "plan_review/static/index.html" in names
     for shipped in [
+        "plan_review/harness/adapters/agy_files/skills/plan-review-ship/SKILL.md",
+        "plan_review/harness/adapters/agy_files/agents/plan-review-architect.md",
         "plan_review/harness/adapters/codex_files/skills/ship/SKILL.md",
         "plan_review/harness/adapters/codex_files/skills/ship/agents/openai.yaml",
         "plan_review/harness/adapters/codex_files/agents/plan-review-architect.toml",

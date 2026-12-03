@@ -1422,7 +1422,7 @@ def test_config_without_a_harness_shows_every_tool(
     assert main(["config"]) == 0
 
     harness = json.loads(capsys.readouterr().out)["settings"]["harness"]
-    assert list(harness) == ["claude-code", "codex", "opencode"]
+    assert list(harness) == ["agy", "claude-code", "codex", "opencode"]
     assert harness["codex"]["workflow"] == ["implementer", "test-reviewer", "code-reviewer"]
 
 

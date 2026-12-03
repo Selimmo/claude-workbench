@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from conftest import PLUGIN
 
-from plan_review.harness.adapters import claude_code, codex, opencode
+from plan_review.harness.adapters import agy, claude_code, codex, opencode
 from plan_review.harness.adapters.codex import toml_sets_model
 from plan_review.settings.pipeline_config import ModelChoice
 
@@ -18,11 +18,12 @@ def test_each_tools_defaults_match_today() -> None:
         "test-reviewer": ModelChoice(model="opus", effort="high"),
         "code-reviewer": ModelChoice(model="opus", effort="high"),
     }
+    assert agy.RULES.defaults == {}
     assert codex.RULES.defaults == {}
     assert opencode.RULES.defaults == {}
 
 
-@pytest.mark.parametrize("module", [claude_code, codex, opencode])
+@pytest.mark.parametrize("module", [agy, claude_code, codex, opencode])
 def test_each_tools_own_prefix_is_its_wordings_agent_prefix(module: object) -> None:
     harness = module.HARNESS  # pyright: ignore[reportAttributeAccessIssue]
 
@@ -96,3 +97,18 @@ def test_opencode_needs_a_model_for_an_effort(
     )
     assert opencode.RULES.agent_suffix == ".md"
     assert opencode.RULES.own_agent_file("architect").name == "plan-review-architect.md"
+
+
+def test_agy_follows_the_session_and_validates_efforts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+
+    assert agy.RULES.models is None
+    assert agy.RULES.efforts == {"low", "medium", "high", "xhigh", "max"}
+    assert agy.RULES.effort_needs_model is False
+    assert agy.RULES.agent_suffix == ".md"
+    assert [p.as_posix() for p in agy.RULES.project_agent_folders] == [".agents/agents"]
+    assert agy.RULES.user_agent_folders() == (tmp_path / ".gemini" / "config" / "agents",)
+    assert agy.RULES.own_agent_file("architect").name == "plan-review-architect.md"
+    assert agy.RULES.own_agent_file("architect").is_file()

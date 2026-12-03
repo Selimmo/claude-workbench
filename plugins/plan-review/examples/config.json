@@ -17,6 +17,11 @@
     "security-reviewer": { "kind": "reviewer" }
   },
   "harness": {
+    "agy": {
+      "architect": { "model": "gemini-4-neon", "effort": "high" },
+      "implementer": { "model": "gemini-4-hydrogen", "effort": "medium" },
+      "code-reviewer": { "model": "gemini-4-carbon", "effort": "high" }
+    },
     "claude-code": {
       "workflow": ["implementer", ["test-reviewer", "security-reviewer"], "code-reviewer"],
       "replace": ["code-reviewer"],

@@ -6,6 +6,7 @@ import pytest
 
 from plan_review.cli import main
 from plan_review.harness.adapters import (
+    agy,
     all_adapters,
     claude_code,
     codex,
@@ -28,7 +29,15 @@ def test_a_copy_with_no_marker_has_no_adapter(tmp_path: Path) -> None:
     assert installed_adapters(tmp_path) == []
 
 
-def test_a_plugin_folder_still_goes_to_claude_code_even_under_a_uv_tool(tmp_path: Path) -> None:
+def test_a_plugin_folder_still_goes_to_claude_code_even_under_a_uv_tool(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.delenv("CODEX_HOME", raising=False)
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     (tmp_path / "uv-receipt.toml").write_text("[tool]\n")
     plugin = tmp_path / "lib" / "plugin"
     (plugin / ".claude-plugin").mkdir(parents=True)
@@ -64,3 +73,7 @@ def test_installed_adapters_lists_every_tool_that_recognises_the_copy(uv_copy: P
 
     assert installed_adapters(uv_copy) == [codex.HARNESS, opencode.HARNESS]
     assert installed_adapters(uv_copy)[0] is codex.HARNESS
+
+    main(["install", "agy"])
+
+    assert installed_adapters(uv_copy) == [agy.HARNESS, codex.HARNESS, opencode.HARNESS]

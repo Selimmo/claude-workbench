@@ -1,6 +1,6 @@
 # claude-workbench
 
-**plan-review: settle the design with your coding agent before it writes any code.** A plugin for Claude Code, OpenAI Codex and opencode.
+**plan-review: settle the design with your coding agent before it writes any code.** A plugin for Claude Code, OpenAI Codex, opencode and Antigravity CLI (`agy`).
 
 ## The problem
 
@@ -86,6 +86,17 @@ plan-review install opencode
 ```
 
 Then run `/plan-review-ship` in opencode, with the same arguments as above: `/plan-review-ship 42 --grill`. See [plan-review in opencode](docs/opencode.md).
+
+### Antigravity CLI (`agy`)
+
+In [Antigravity CLI](https://antigravity.google):
+
+```bash
+uv tool install https://github.com/Selimmo/claude-workbench/releases/download/plan-review--v0.8.1/plan_review-0.8.1-py3-none-any.whl
+plan-review install agy
+```
+
+Then run `/plan-review-ship` in `agy`, with the same arguments as above: `/plan-review-ship 42 --grill`.
 
 ### Upgrade
 
