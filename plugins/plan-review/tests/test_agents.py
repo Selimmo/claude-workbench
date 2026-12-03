@@ -134,6 +134,7 @@ def test_every_tool_gets_a_grill_explorer_that_can_write_its_turn_but_not_edit()
 
 PLUGIN = Path(__file__).parents[1]
 SOURCE = PLUGIN / "workflow" / "agents" / "grill-explorer.md"
+AGY = PLUGIN / "src" / "plan_review" / "harness" / "adapters" / "agy_files" / "agents"
 OPENCODE = PLUGIN / "src" / "plan_review" / "harness" / "adapters" / "opencode_files" / "agents"
 CODEX = PLUGIN / "src" / "plan_review" / "harness" / "adapters" / "codex_files" / "agents"
 OURS = "## How plan-review runs this"
@@ -159,6 +160,7 @@ def skill_hash(text: str) -> str:
 def generated_explorers() -> dict[str, str]:
     toml = tomllib.loads((CODEX / "plan-review-grill-explorer.toml").read_text("utf-8"))
     return {
+        "agy": (AGY / "plan-review-grill-explorer.md").read_text("utf-8"),
         "claude": (AGENTS / "grill-explorer.md").read_text("utf-8"),
         "opencode": (OPENCODE / "plan-review-grill-explorer.md").read_text("utf-8"),
         "codex": toml["developer_instructions"],
