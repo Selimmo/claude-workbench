@@ -4,6 +4,10 @@ Notable changes to the plugins in this repo. Versions are plan-review's; each is
 
 ## plan-review
 
+### 0.9.0
+
+- **Antigravity CLI (`agy`) support** ([#107](https://github.com/Selimmo/claude-workbench/issues/107)). `plan-review install agy` writes the `/plan-review-ship` skill and five agents (`plan-review-<role>`) to `~/.gemini/config/`, and `plan-review upgrade` updates them alongside Codex and opencode. Subagents run via `agy -p` with `--agent`, `--model`, and `--effort` (`low`, `medium`, `high`, `xhigh`, `max`), and wait for the viewer with `plan-review wait`.
+
 ### 0.8.1
 
 - Typing fast in a grill answer box no longer loses letters when saved answers reload while you type ([#87](https://github.com/Selimmo/claude-workbench/issues/87)).
