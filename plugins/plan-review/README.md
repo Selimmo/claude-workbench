@@ -180,6 +180,7 @@ The architect agent writes it and the viewer renders it. [`examples/plan.json`](
 | `issue` | `id` (the run id), `kind` (`issue` or `prompt`), `title`, optional `url`. An old `number: 42` still loads, as id `"42"`, kind `issue` | header |
 | `summary` | one paragraph: what changes and why | header |
 | `acceptance_criteria` | a list of strings, required when `issue.kind` is `prompt`. Numbered from 1; each is commentable as `criterion:<n>` | Acceptance criteria (first tab, only when present) |
+| `decisions` | optional list of settled decisions from `decisions.md`: `id`, `topic`, `decision`, `choice`, `targets` (non-empty list of valid element ids) | Decisions (right after Acceptance criteria, only when present) |
 | `branch` | optional: the branch name; `plan-review branch` records it | header |
 | `classes` | `id`, `name`, `kind` (class, dataclass, protocol, enum, interface, component, module, type; `function` still loads but `validate` refuses it), `side` (`front` or `back`), `bases` (what it extends or implements, text), optional `note` (plain words for the owner), `status`, `members` (`id`, `name`, `kind` (`property` or `method`), `signature`, optional `note`, `status`) | Classes |
 | `relations` | `id`, `from`, `to` (class ids), `kind` (uses, creates, contains, depends_on; `inherits` and `implements` still load but `validate` refuses them: use `bases`), `status` | Classes |
@@ -194,8 +195,9 @@ Rules:
 - **`status`** is `added`, `modified`, `removed` or `unchanged`; the viewer colours elements by it.
 - **Criteria are numbered by position** (`criterion:1`, ...), so a revision should append criteria and keep existing ones in place; a comment on a removed row becomes orphaned.
 - **Every element has an `id`, unique across the whole plan.** Comment threads attach to ids, so keep an element's id stable when revising a plan. Prefixes such as `class:`, `flow:`, `test:` are a convention, not a rule.
-- **References must exist:** relation ends, flow step and edge ends (within their own flow), architecture edge ends, and test targets.
+- **References must exist:** relation ends, flow step and edge ends (within their own flow), architecture edge ends, test targets, and decision targets (non-empty).
 - **Unknown fields are errors**, so typos are caught rather than ignored.
+- **`validate` also checks `decisions.md`** next to `plan.json` when present: every settled decision (excluding `## Out of scope`) must appear in `plan.decisions`, or `validate` exits 1 naming the missing decision.
 - **`validate` also requires the current class shape**, which loading does not: every class has a `side`, every member a `name` and `kind`, no class has kind `function` (put a plain function in its module's box as a method), no `inherits`/`implements` relation (use `bases`), no relation joins a front and a back class, and no unchanged class is linked to no changed class on its side (it would not be drawn). A class counts as changed when its own status or any member's status is not `unchanged`. A class or member `note` may be at most 300 characters (plain words for the owner); older plans with longer notes still open in the viewer. **A decision** (a flowchart node with `kind: "decision"`) must have at least two lines leaving it, each with a label (`yes` / `no`); `validate` fails with exit 1 and names the decision. The viewer still opens such a plan. `main` is never checked.
 
 ## Just the viewer

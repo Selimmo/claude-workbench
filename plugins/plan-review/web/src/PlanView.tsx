@@ -6,6 +6,7 @@ import { DiagramView } from './DiagramView'
 import type { Plan, Side } from './plan'
 import { ClassesTab } from './tabs/ClassesTab'
 import { CriteriaTab } from './tabs/CriteriaTab'
+import { DecisionsTab } from './tabs/DecisionsTab'
 import { FilesTab } from './tabs/FilesTab'
 import { FlowsTab } from './tabs/FlowsTab'
 import { RisksTab } from './tabs/RisksTab'
@@ -141,6 +142,7 @@ export function PlanView({ plan, live }: { plan: Plan; live: Live }) {
         data-fill={DIAGRAM_TABS.includes(active)}
       >
         {active === 'criteria' && <CriteriaTab plan={plan} />}
+        {active === 'decisions' && <DecisionsTab plan={plan} onShow={show} />}
         {active === 'classes' && <ClassesTab plan={plan} side={side} onSide={setChosenSide} />}
         {active === 'flows' && <FlowsTab plan={plan} focus={focus} />}
         {active === 'architecture' && (

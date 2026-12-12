@@ -11,6 +11,7 @@ from plan_review.paths.run_paths import RunPaths
 from plan_review.paths.workdir import new_prompt_work_dir
 from plan_review.pipeline import orchestration
 from plan_review.pipeline.orchestration import MalformedReview
+from plan_review.plan.decision_checks import decision_problems
 from plan_review.plan.diagram_checks import shape_problems
 from plan_review.plan.model import Plan
 from plan_review.plan.plan_file import PlanFileError, load_plan, record_branch
@@ -46,7 +47,7 @@ def validate(file: Path) -> int:
     except PlanFileError as error:
         print("\n".join(error.errors), file=sys.stderr)
         return 2 if error.missing else 1
-    problems = shape_problems(plan)
+    problems = shape_problems(plan) + decision_problems(plan, file.parent / "decisions.md")
     if problems:
         print("\n".join(f"{file.as_posix()}: {line}" for line in problems), file=sys.stderr)
         return 1

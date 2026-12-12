@@ -1,7 +1,14 @@
 import example from '../../examples/plan.json'
 import promptExample from '../../examples/prompt-plan.json'
 import type { Plan } from './plan'
-import { filesByKind, issueLabel, risksByKind, tabOf, tabsFor } from './viewModels'
+import {
+  decisionsByTopic,
+  filesByKind,
+  issueLabel,
+  risksByKind,
+  tabOf,
+  tabsFor,
+} from './viewModels'
 
 const plan = example as Plan
 const promptPlan = promptExample as Plan
@@ -85,4 +92,48 @@ test('the criteria tab comes first, only when the plan has criteria', () => {
   expect(tabsFor(promptPlan)[0]).toEqual({ id: 'criteria', label: 'Acceptance criteria' })
   expect(tabOf(promptPlan, 'criterion:2')).toBe('criteria')
   expect(tabOf(promptPlan, 'criterion:99')).toBeNull()
+})
+
+test('test_decisions_tab_placement_and_grouping', () => {
+  expect(tabsFor(plan).map((t) => t.id)).not.toContain('decisions')
+
+  const decisions = [
+    {
+      id: 'decision:1',
+      topic: 'Storage',
+      decision: 'Session store',
+      choice: 'Keep in memory',
+      targets: ['class:HintPolicy'],
+    },
+    {
+      id: 'decision:2',
+      topic: 'Viewer',
+      decision: 'Tab placement',
+      choice: 'After criteria',
+      targets: ['file:hints'],
+    },
+    {
+      id: 'decision:3',
+      topic: 'Storage',
+      decision: 'Retention',
+      choice: 'Drop on restart',
+      targets: ['class:HintPolicy'],
+    },
+  ]
+
+  const withDecisions = { ...plan, decisions }
+  expect(tabsFor(withDecisions)[0]).toEqual({ id: 'decisions', label: 'Decisions' })
+
+  const withBoth = { ...promptPlan, decisions }
+  expect(
+    tabsFor(withBoth)
+      .slice(0, 3)
+      .map((t) => t.id),
+  ).toEqual(['criteria', 'decisions', 'classes'])
+  expect(tabOf(withDecisions, 'decision:1')).toBe('decisions')
+
+  expect(decisionsByTopic(withDecisions)).toEqual([
+    { topic: 'Storage', decisions: [decisions[0], decisions[2]] },
+    { topic: 'Viewer', decisions: [decisions[1]] },
+  ])
 })

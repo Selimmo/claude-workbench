@@ -1,7 +1,7 @@
 // A readable name for the id a comment is attached to, built from the names in the plan.
 
 import type { Plan } from './plan'
-import { tabsFor } from './viewModels'
+import { decisionsOf, tabsFor } from './viewModels'
 
 export interface AnchorName {
   /** The name as shown: cut with … when long. */
@@ -90,6 +90,8 @@ function nameOf(plan: Plan, anchor: string): string | null {
   if (file) return file.path
   const test = plan.tests.find((t) => t.id === anchor)
   if (test) return `Test${BREADCRUMB}${test.name}`
+  const decision = decisionsOf(plan).find((d) => d.id === anchor)
+  if (decision) return `Decision${BREADCRUMB}${decision.decision}`
   const risk = plan.risks.find((r) => r.id === anchor)
   if (risk) return `${risk.kind === 'risk' ? 'Risk' : 'Question'}${BREADCRUMB}${risk.text}`
   return null
