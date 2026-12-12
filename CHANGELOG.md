@@ -4,7 +4,7 @@ Notable changes to the plugins in this repo. Versions are plan-review's; each is
 
 ## plan-review
 
-### Unreleased
+### 0.9.1
 
 - **Settled-decisions check and `Decisions` viewer tab** ([#91](https://github.com/Selimmo/claude-workbench/issues/91)). `plan.json` now supports `decisions` (`PlanDecision` with `topic`, `decision`, `choice`, and non-empty `targets`). `plan-review validate` checks `decisions.md` next to `plan.json` (excluding `## Out of scope`) and fails if any settled decision is missing from `plan.decisions`; the test and code reviewers also verify `decisions.md` coverage. The viewer adds a `Decisions` tab right after `Acceptance criteria` (hidden when empty) grouped by topic with clickable target links.
 
