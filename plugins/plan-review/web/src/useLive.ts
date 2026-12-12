@@ -95,7 +95,10 @@ export function useLive(): Live {
     return connectUpdates(
       `ws://${location.host}/api/updates`,
       ({ type }) => {
-        if (type === 'plan_changed') void refreshPlan()
+        if (type === 'plan_changed') {
+          void refreshPlan()
+          void refreshThreads()
+        }
         if (type === 'threads_changed') void refreshThreads()
         if (type === 'drafts_changed') void refreshDrafts()
         if (type === 'approval_changed') void refreshApproval()
