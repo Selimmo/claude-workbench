@@ -1278,3 +1278,41 @@ test('opening a class popup focuses the popup, not the close button; Escape clos
   fireEvent.keyDown(popup, { key: 'Escape' })
   expect(screen.queryByRole('dialog', { name: /^Details of HintPolicy/ })).toBeNull()
 })
+
+test('plan_changed reloads threads and moves a removed element thread to Orphaned comments', async () => {
+  server.threads = [thread('t-1', 'risk:1', 'Still needed?')]
+  await openFront()
+
+  expect(screen.queryByRole('region', { name: 'Orphaned comments' })).toBeNull()
+
+  server.plan = {
+    ...example,
+    risks: example.risks.filter((r) => r.id !== 'risk:1'),
+  }
+  server.threads = [{ ...thread('t-1', 'risk:1', 'Still needed?'), orphaned: true }]
+  await act(async () => server.push({ type: 'plan_changed' }))
+
+  const panel = await screen.findByRole('region', { name: 'Orphaned comments' })
+  expect(within(panel).getByText('Still needed?')).toBeInTheDocument()
+})
+
+test('plan_changed reloads threads and restores an orphaned thread pin when its element returns', async () => {
+  server.plan = {
+    ...example,
+    risks: example.risks.filter((r) => r.id !== 'risk:1'),
+  }
+  server.threads = [{ ...thread('t-1', 'risk:1', 'Still needed?'), orphaned: true }]
+  await openFront()
+
+  await screen.findByRole('region', { name: 'Orphaned comments' })
+  fireEvent.click(screen.getByRole('tab', { name: 'Risks & open questions' }))
+
+  server.plan = example
+  server.threads = [thread('t-1', 'risk:1', 'Still needed?')]
+  await act(async () => server.push({ type: 'plan_changed' }))
+
+  await vi.waitFor(() => {
+    expect(screen.queryByRole('region', { name: 'Orphaned comments' })).toBeNull()
+  })
+  expect(await screen.findByRole('button', { name: /^1 message on Risk ›/ })).toBeInTheDocument()
+})
