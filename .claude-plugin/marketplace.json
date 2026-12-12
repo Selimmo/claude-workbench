@@ -10,8 +10,8 @@
       "name": "plan-review",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Selimmo/claude-workbench/releases/download/plan-review--v0.9.1/plan-review-0.9.1.zip",
-        "sha256": "3c318be8f96493a197a06bb94defe2f999c91fe4003aa70d06d2e6a488b573ca"
+        "url": "https://github.com/Selimmo/claude-workbench/releases/download/plan-review--v0.9.2/plan-review-0.9.2.zip",
+        "sha256": "ee90ffb7375e3cc45992ce8a53aa93ec4ba62262e6e1d84252c5da0aa1345d4e"
       },
       "description": "Review an agent's implementation plan as interactive diagrams, comment on any element, and approve it before agents implement and review the code.",
       "category": "engineering",
@@ -22,7 +22,7 @@
         "agents",
         "diagrams"
       ],
-      "version": "0.9.1"
+      "version": "0.9.2"
     }
   ]
 }
