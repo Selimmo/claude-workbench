@@ -1,8 +1,9 @@
 // Pure functions from a plan to what the page shows. Components only render these.
 
-import type { FileChange, Plan, Risk } from './plan'
+import type { FileChange, Plan, PlanDecision, Risk } from './plan'
 
-export type TabId = 'criteria' | 'classes' | 'flows' | 'architecture' | 'files' | 'tests' | 'risks'
+export type TabId =
+  'criteria' | 'decisions' | 'classes' | 'flows' | 'architecture' | 'files' | 'tests' | 'risks'
 
 export interface Tab {
   id: TabId
@@ -10,6 +11,7 @@ export interface Tab {
 }
 
 const CRITERIA_TAB: Tab = { id: 'criteria', label: 'Acceptance criteria' }
+const DECISIONS_TAB: Tab = { id: 'decisions', label: 'Decisions' }
 
 const TABS: Tab[] = [
   { id: 'classes', label: 'Classes' },
@@ -27,12 +29,32 @@ export function issueLabel(id: string): string {
 
 export const criteriaOf = (plan: Plan): string[] => plan.acceptance_criteria ?? []
 
+export const decisionsOf = (plan: Plan): PlanDecision[] => plan.decisions ?? []
+
+export interface DecisionGroup {
+  topic: string
+  decisions: PlanDecision[]
+}
+
+export function decisionsByTopic(plan: Plan): DecisionGroup[] {
+  const byTopic = new Map<string, PlanDecision[]>()
+  for (const decision of decisionsOf(plan)) {
+    const group = byTopic.get(decision.topic)
+    if (group) group.push(decision)
+    else byTopic.set(decision.topic, [decision])
+  }
+  return Array.from(byTopic, ([topic, decisions]) => ({ topic, decisions }))
+}
+
 /** The element id of the criterion at `index` (0-based), as the plan numbers them from 1. */
 export const criterionId = (index: number): string => `criterion:${index + 1}`
 
 export function tabsFor(plan: Plan): Tab[] {
   const tabs = TABS.filter((tab) => tab.id !== 'architecture' || plan.architecture !== null)
-  return criteriaOf(plan).length > 0 ? [CRITERIA_TAB, ...tabs] : tabs
+  const lead: Tab[] = []
+  if (criteriaOf(plan).length > 0) lead.push(CRITERIA_TAB)
+  if (decisionsOf(plan).length > 0) lead.push(DECISIONS_TAB)
+  return [...lead, ...tabs]
 }
 
 const FILE_KINDS = ['code', 'test', 'config', 'doc'] as const
@@ -69,6 +91,7 @@ export function risksByKind(plan: Plan): { risks: Risk[]; questions: Risk[] } {
 function idsOnTab(plan: Plan): Record<TabId, string[]> {
   return {
     criteria: criteriaOf(plan).map((_, index) => criterionId(index)),
+    decisions: decisionsOf(plan).map((d) => d.id),
     classes: [
       ...plan.classes.flatMap((c) => [c.id, ...c.members.map((m) => m.id)]),
       ...plan.relations.map((r) => r.id),

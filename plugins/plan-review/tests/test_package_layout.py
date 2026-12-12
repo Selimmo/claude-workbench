@@ -206,10 +206,11 @@ def _top_level(folder: str, name: str) -> set[str]:
 def test_the_plan_folder_holds_one_file_per_part() -> None:
     files = {path.stem for path in (ROOT / "plan").glob("*.py")}
 
-    assert files == {"__init__", "model", "plan_file", "diagram_checks"}
+    assert files == {"__init__", "model", "plan_file", "diagram_checks", "decision_checks"}
     assert "Plan" in _top_level("plan", "model.py")
     assert {"load_plan", "record_branch", "PlanFileError"} <= _top_level("plan", "plan_file.py")
     assert "shape_problems" in _top_level("plan", "diagram_checks.py")
+    assert "decision_problems" in _top_level("plan", "decision_checks.py")
 
 
 def _imported_modules(tree: ast.AST, package: str = "plan_review.grill") -> set[str]:

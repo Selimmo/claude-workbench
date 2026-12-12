@@ -104,11 +104,20 @@ export interface Risk {
   mitigation?: string | null
 }
 
+export interface PlanDecision {
+  id: string
+  topic: string
+  decision: string
+  choice: string
+  targets: string[]
+}
+
 export interface Plan {
   issue: { id: string; kind: 'issue' | 'prompt'; title: string; url?: string | null }
   summary: string
   /** Absent in a plan served as written; read it through `viewModels`, which defaults it to []. */
   acceptance_criteria?: string[]
+  decisions?: PlanDecision[]
   branch?: string | null
   classes: PlanClass[]
   relations: Relation[]

@@ -575,3 +575,44 @@ test('labels drawn in the diagrams keep their backticks', async () => {
   )
   expect(document.querySelector('.viewport .inline-code')).toBeNull()
 })
+
+test('test_decisions_tab_renders_topics_and_jumps_to_target', async () => {
+  const server = new FakeServer()
+  server.plan = {
+    ...structuredClone(example),
+    decisions: [
+      {
+        id: 'decision:1',
+        topic: 'Storage',
+        decision: 'Session store',
+        choice: 'Keep in memory',
+        targets: ['file:hints'],
+      },
+      {
+        id: 'decision:2',
+        topic: 'Viewer',
+        decision: 'Tab placement',
+        choice: 'Right after criteria',
+        targets: ['flow:level/refuse'],
+      },
+    ],
+  }
+  server.install()
+  render(<App />)
+  await screen.findByRole('tablist')
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Decisions' }))
+
+  const panel = screen.getByRole('tabpanel')
+  expect(within(panel).getByRole('heading', { name: 'Storage' })).toBeInTheDocument()
+  expect(within(panel).getByRole('heading', { name: 'Viewer' })).toBeInTheDocument()
+  expect(within(panel).getByText('Session store')).toBeInTheDocument()
+  expect(within(panel).getByText('Keep in memory')).toBeInTheDocument()
+
+  fireEvent.click(within(panel).getByRole('button', { name: 'flow:level/refuse' }))
+
+  expect(screen.getByRole('tab', { name: 'Flows' })).toHaveAttribute('aria-selected', 'true')
+  await vi.waitFor(() =>
+    expect(element('flow:level/refuse')).toHaveAttribute('data-focused', 'true'),
+  )
+})

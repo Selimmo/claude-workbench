@@ -105,3 +105,23 @@ test('a plan with no criteria, or no architecture, gives tidied names for their 
   expect(anchorName(bare, 'arch:web').full).toBe('web')
   expect(anchorName(bare, 'arch:web-livekit').full).toBe('web-livekit')
 })
+
+test('test_decisions_anchor_and_revision_tracking_anchor_name', () => {
+  const withDecision: Plan = {
+    ...plan,
+    decisions: [
+      {
+        id: 'decision:1',
+        topic: 'Storage',
+        decision: 'Session store',
+        choice: 'Keep in memory',
+        targets: ['class:HintPolicy'],
+      },
+    ],
+  }
+  expect(anchorName(withDecision, 'decision:1')).toEqual({
+    short: 'Decision › Session store',
+    full: 'Decision › Session store',
+    id: 'decision:1',
+  })
+})

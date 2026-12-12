@@ -1,6 +1,7 @@
 // What changed between two versions of a plan, element by element.
 
 import type { Plan } from './plan'
+import { decisionsOf } from './viewModels'
 
 /** Each element's own content (a class without its members, a flow without its steps). */
 function elements(plan: Plan): Map<string, string> {
@@ -21,7 +22,7 @@ function elements(plan: Plan): Map<string, string> {
   }
   for (const x of [...(plan.architecture?.nodes ?? []), ...(plan.architecture?.edges ?? [])])
     put(x.id, x)
-  for (const x of [...plan.files, ...plan.tests, ...plan.risks]) put(x.id, x)
+  for (const x of [...plan.files, ...plan.tests, ...plan.risks, ...decisionsOf(plan)]) put(x.id, x)
   return map
 }
 

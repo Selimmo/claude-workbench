@@ -225,6 +225,16 @@ class Risk(_Strict):
     mitigation: str | None = None
 
 
+class PlanDecision(_Strict):
+    """One settled decision from `decisions.md` mapped onto plan elements."""
+
+    id: str
+    topic: str
+    decision: str
+    choice: str
+    targets: list[str]
+
+
 class Plan(_Strict):
     issue: Issue
     summary: str
@@ -235,6 +245,7 @@ class Plan(_Strict):
     files: list[FileChange] = []
     tests: list[PlannedTest] = []
     risks: list[Risk] = []
+    decisions: list[PlanDecision] = []
     acceptance_criteria: list[str] = []
     branch: str | None = None
 
@@ -249,7 +260,7 @@ class Plan(_Strict):
         if self.architecture:
             ids += [n.id for n in self.architecture.nodes]
             ids += [e.id for e in self.architecture.edges]
-        ids += [x.id for x in (*self.files, *self.tests, *self.risks)]
+        ids += [x.id for x in (*self.files, *self.tests, *self.risks, *self.decisions)]
         return ids
 
     @model_validator(mode="after")
@@ -276,6 +287,14 @@ class Plan(_Strict):
                 raise ValueError(
                     f"{test.id}: 'target' points at unknown element id '{test.target}'"
                 )
+        for decision in self.decisions:
+            if not decision.targets:
+                raise ValueError(f"{decision.id}: 'targets' must name at least one element id")
+            for target in decision.targets:
+                if target not in known:
+                    raise ValueError(
+                        f"{decision.id}: 'targets' points at unknown element id '{target}'"
+                    )
         return self
 
 

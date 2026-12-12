@@ -1131,6 +1131,44 @@ def test_validate_fails_on_a_decision_problem(
     assert lines == [f"{where}: flow:c/a: a decision needs at least two lines leaving it; it has 1"]
 
 
+def test_validate_fails_when_decisions_md_item_is_left_out(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = write_plan(tmp_path, VALID_PLAN)
+    assert main(["validate", path]) == 0
+    capsys.readouterr()
+
+    decisions_md = tmp_path / "decisions.md"
+    decisions_md.write_text(
+        "# Decisions for #7: Add hints\n\n"
+        "## Storage\n"
+        "- **Session store**: Keep in memory\n\n"
+        "## Out of scope\n"
+        "- Cloud sync\n",
+        encoding="utf-8",
+    )
+    assert main(["validate", path]) == 1
+    assert "Session store" in capsys.readouterr().err
+
+    covered = {
+        **VALID_PLAN,
+        "files": [
+            {"id": "file:a", "path": "a.py", "kind": "code", "change": "modified", "reason": "r"}
+        ],
+        "decisions": [
+            {
+                "id": "decision:1",
+                "topic": "Storage",
+                "decision": "Session store",
+                "choice": "Keep in memory",
+                "targets": ["file:a"],
+            }
+        ],
+    }
+    path = write_plan(tmp_path, covered)
+    assert main(["validate", path]) == 0
+
+
 def test_schema_describes_kind_and_main_on_flowcharts(
     capsys: pytest.CaptureFixture[str],
 ) -> None:

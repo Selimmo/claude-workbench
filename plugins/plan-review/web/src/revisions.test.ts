@@ -25,3 +25,23 @@ test("a class whose own fields change is reported, but not because of a member's
 
   expect(changedIds(plan, next)).toEqual(new Set(['class:HintPolicy']))
 })
+
+test('test_decisions_anchor_and_revision_tracking_revisions', () => {
+  const d1 = {
+    id: 'decision:1',
+    topic: 'Storage',
+    decision: 'Session store',
+    choice: 'Keep in memory',
+    targets: ['class:HintPolicy'],
+  }
+  const prev: Plan = { ...plan, decisions: [d1] }
+  const next: Plan = {
+    ...plan,
+    decisions: [
+      { ...d1, choice: 'Persist in SQLite' },
+      { ...d1, id: 'decision:2', decision: 'Retention' },
+    ],
+  }
+
+  expect(changedIds(prev, next)).toEqual(new Set(['decision:1', 'decision:2']))
+})
